@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>এপিকে স্টোর (APK Store) - ওয়েব পোর্টাল</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 45%, #090d16 100%);
+      color: #f8fafc;
+    }
+    .brand-gradient-text {
+      background: linear-gradient(90deg, #fbbf24 0%, #f97316 45%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body id="top" class="min-h-screen flex flex-col">
+
+  <!-- Colorful Web Navbar -->
+  <header class="bg-slate-900/85 backdrop-blur-md border-b border-indigo-500/25 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3.5">
+        <img id="storeLogo" src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=APKStore3D&backgroundColor=1d4ed8" alt="APK Store" class="w-12 h-12 rounded-2xl object-cover border-2 border-amber-400 shadow-md" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="storeTitle" class="text-xl sm:text-2xl font-bold brand-gradient-text leading-none">এপিকে স্টোর</h1>
+            <span id="badgeText" class="hidden sm:inline-block text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">Web Store</span>
+          </div>
+          <p id="storeSubtitle" class="text-xs text-indigo-200/75 mt-0.5">অফিসিয়াল অ্যান্ড্রয়েড অ্যাপ ও গেম পোর্টাল</p>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a id="navHome" href="#top" class="hover:text-amber-300 transition">হোম</a>
+        <a id="navBanners" href="#banners-section" class="hover:text-amber-300 transition">ফিচার্ড ব্যানার</a>
+        <a id="navDirectory" href="#apps-section" class="hover:text-amber-300 transition">অ্যাপ ডিরেক্টরি</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+        <input type="text" id="searchInput" oninput="renderApps()" placeholder="অ্যাপ বা গেম সার্চ করুন..." class="flex-1 sm:w-64 bg-slate-800/90 border border-indigo-400/30 text-white placeholder-slate-400 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition" />
+
+        <!-- Top-Right Language Switcher (Bangla / English) -->
+        <div class="inline-flex items-center bg-slate-800 border border-indigo-400/35 rounded-xl p-1 shrink-0" role="group" aria-label="Language switcher">
+          <button id="btnBn" type="button" onclick="setLang('bn')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 transition">বাংলা</button>
+          <button id="btnEn" type="button" onclick="setLang('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Original Banner Slider Section (2s Auto Rotate) -->
+  <section id="banners-section" class="max-w-7xl mx-auto w-full px-4 sm:px-8 mt-6">
+    <div class="bg-slate-900/80 border border-indigo-500/25 rounded-3xl p-3 sm:p-4 shadow-xl">
+      <div id="bannerCarousel" class="rounded-2xl overflow-hidden bg-slate-800"></div>
+      <div id="bannerDots" class="flex justify-center gap-2 mt-3.5"></div>
+    </div>
+  </section>
+
+  <!-- Main Web Directory -->
+  <main id="apps-section" class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-8 flex-1">
+    <div class="bg-slate-900/85 border border-indigo-500/25 rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+      <div>
+        <h2 id="directoryHeading" class="text-lg sm:text-xl font-bold text-amber-300">অ্যাপ ও গেম ডিরেক্টরি</h2>
+        <p id="directorySubheading" class="text-xs text-slate-300/80">ক্যাটাগরি বেছে নিন অথবা পছন্দের অ্যাপ ডাউনলোড করুন</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2" id="categoryTabs">
+        <button id="catAllBtn" onclick="setCat('All', this)" class="cat-btn bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow">সব অ্যাপ</button>
+        <button onclick="setCat('Apps', this)" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Apps</button>
+        <button onclick="setCat('Games', this)" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Games</button>
+        <button onclick="setCat('Social', this)" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Social</button>
+        <button onclick="setCat('Tools', this)" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Tools</button>
+      </div>
+    </div>
+
+    <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Details Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-indigo-500/30 text-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-4">
+        <img id="mIcon" class="w-16 h-16 rounded-2xl object-cover border border-slate-700" />
+        <div class="flex-1">
+          <h3 id="mName" class="text-lg font-bold text-amber-300"></h3>
+          <p id="mMeta" class="text-xs text-sky-300 font-semibold"></p>
+        </div>
+        <button onclick="closeDetail()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <p id="mDesc" class="text-sm text-slate-300 bg-slate-800/80 border border-slate-700/70 p-3.5 rounded-xl max-h-48 overflow-y-auto"></p>
+      <div id="mAction"></div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div id="installModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-emerald-500/30 text-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+      <h3 id="installTitle" class="text-lg font-bold text-emerald-300">APK ফাইলটি ইনস্টল করুন</h3>
+      <p id="installDesc" class="text-sm text-slate-300">ফোনের নোটিফিকেশন বার বা <strong class="text-white">Downloads</strong> ফোল্ডার থেকে ডাউনলোড হওয়া APK ফাইলটিতে ট্যাপ করে <strong class="text-white">Install</strong> দিন।</p>
+      <a id="reopenLink" href="#" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-sm">ফাইল পুনরায় ওপেন করুন</a>
+      <button id="closeInstallBtn" onclick="document.getElementById('installModal').classList.add('hidden')" class="text-xs text-slate-400 underline">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- Clean Website Footer -->
+  <footer class="bg-slate-950/90 border-t border-indigo-500/25 mt-10">
+    <div id="footerText" class="max-w-7xl mx-auto px-4 sm:px-8 py-6 text-center text-xs text-slate-400">
+      &copy; 2026 এপিকে স্টোর • সর্বস্বত্ব সংরক্ষিত
+    </div>
+  </footer>
+
+  <script>
+    const FIREBASE_DB_URL = "https://apk-store-49cc5-default-rtdb.firebaseio.com";
+
+    const I18N = {
+      bn: {
+        pageTitle: "এপিকে স্টোর (APK Store) - ওয়েব পোর্টাল",
+        defaultStoreName: "এপিকে স্টোর",
+        badgeText: "Web Store",
+        storeSubtitle: "অফিসিয়াল অ্যান্ড্রয়েড অ্যাপ ও গেম পোর্টাল",
+        navHome: "হোম",
+        navBanners: "ফিচার্ড ব্যানার",
+        navDirectory: "অ্যাপ ডিরেক্টরি",
+        searchPlaceholder: "অ্যাপ বা গেম সার্চ করুন...",
+        emptyBannerBadge: "Welcome to APK Store",
+        emptyBannerTitle: "আপনার পছন্দের অ্যান্ড্রয়েড অ্যাপ ও গেম ডাউনলোড করুন",
+        directoryHeading: "অ্যাপ ও গেম ডিরেক্টরি",
+        directorySubheading: "ক্যাটাগরি বেছে নিন অথবা পছন্দের অ্যাপ ডাউনলোড করুন",
+        catAll: "সব অ্যাপ",
+        noApps: "কোনো অ্যাপ পাওয়া যায়নি।",
+        downloading: "ডাউনলোড হচ্ছে...",
+        installNow: "📲 ইনস্টল করুন (Install)",
+        downloadSize: (size) => `⬇️ ডাউনলোড (${size})`,
+        defaultAppDesc: "অ্যান্ড্রয়েড অ্যাপ্লিকেশন",
+        noDesc: "বিস্তারিত বিবরণ নেই।",
+        installTitle: "APK ফাইলটি ইনস্টল করুন",
+        installDesc: 'ফোনের নোটিফিকেশন বার বা <strong class="text-white">Downloads</strong> ফোল্ডার থেকে ডাউনলোড হওয়া APK ফাইলটিতে ট্যাপ করে <strong class="text-white">Install</strong> দিন।',
+        reopenFile: "ফাইল পুনরায় ওপেন করুন",
+        closeBtn: "বন্ধ করুন",
+        footerText: "&copy; 2026 এপিকে স্টোর • সর্বস্বত্ব সংরক্ষিত"
+      },
+      en: {
+        pageTitle: "APK Store - Web Portal",
+        defaultStoreName: "APK Store",
+        badgeText: "Web Store",
+        storeSubtitle: "Official Android Apps & Games Portal",
+        navHome: "Home",
+        navBanners: "Featured Banners",
+        navDirectory: "App Directory",
+        searchPlaceholder: "Search apps or games...",
+        emptyBannerBadge: "Welcome to APK Store",
+        emptyBannerTitle: "Download Your Favorite Android Apps & Games",
+        directoryHeading: "Apps & Games Directory",
+        directorySubheading: "Choose a category or download your favorite app",
+        catAll: "All Apps",
+        noApps: "No apps found.",
+        downloading: "Downloading...",
+        installNow: "📲 Install Now",
+        downloadSize: (size) => `⬇️ Download (${size})`,
+        defaultAppDesc: "Android application",
+        noDesc: "No description available.",
+        installTitle: "Install the APK File",
+        installDesc: 'Tap the downloaded APK file from your notification bar or <strong class="text-white">Downloads</strong> folder and press <strong class="text-white">Install</strong>.',
+        reopenFile: "Open File Again",
+        closeBtn: "Close",
+        footerText: "&copy; 2026 APK Store • All rights reserved"
+      }
+    };
+
+    let currentLang = localStorage.getItem("apk_store_lang") || "bn";
+    if (!I18N[currentLang]) currentLang = "bn";
+
+    let DATA = {
+      storeName: "এপিকে স্টোর",
+      storeNameEn: "APK Store",
+      logo: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=APKStore3D&backgroundColor=1d4ed8",
+      banners: [],
+      apps: []
+    };
+
+    let curCat = "All";
+    let bIdx = 0;
+    let dlState = {};
+    let activeDetailAppId = null;
+
+    function t() {
+      return I18N[currentLang] || I18N.bn;
+    }
+
+    function setLang(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      localStorage.setItem("apk_store_lang", lang);
+      document.documentElement.lang = lang;
+
+      const btnBn = document.getElementById("btnBn");
+      const btnEn = document.getElementById("btnEn");
+      if (lang === "bn") {
+        btnBn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 transition";
+        btnEn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+      } else {
+        btnEn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 transition";
+        btnBn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+      }
+
+      applyStaticTranslations();
+      applyData();
+      if (activeDetailAppId) {
+        openDetail(activeDetailAppId);
+      }
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.title = tr.pageTitle;
+      document.getElementById("badgeText").textContent = tr.badgeText;
+      document.getElementById("storeSubtitle").textContent = tr.storeSubtitle;
+      document.getElementById("navHome").textContent = tr.navHome;
+      document.getElementById("navBanners").textContent = tr.navBanners;
+      document.getElementById("navDirectory").textContent = tr.navDirectory;
+      document.getElementById("searchInput").placeholder = tr.searchPlaceholder;
+      document.getElementById("directoryHeading").textContent = tr.directoryHeading;
+      document.getElementById("directorySubheading").textContent = tr.directorySubheading;
+      document.getElementById("catAllBtn").textContent = tr.catAll;
+      document.getElementById("installTitle").textContent = tr.installTitle;
+      document.getElementById("installDesc").innerHTML = tr.installDesc;
+      document.getElementById("reopenLink").textContent = tr.reopenFile;
+      document.getElementById("closeInstallBtn").textContent = tr.closeBtn;
+      document.getElementById("footerText").innerHTML = tr.footerText;
+    }
+
+    function getDbEndpoint() {
+      const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
+      return base.endsWith("/apk_store.json") ? base : base + "/apk_store.json";
+    }
+
+    function applyData() {
+      const tr = t();
+      document.getElementById("storeLogo").src = DATA.logo || "";
+      document.getElementById("storeTitle").textContent =
+        currentLang === "en"
+          ? (DATA.storeNameEn || tr.defaultStoreName)
+          : (DATA.storeName || tr.defaultStoreName);
+      renderBanner();
+      renderApps();
+    }
+
+    function renderBanner() {
+      const tr = t();
+      const bList = Array.isArray(DATA.banners) ? DATA.banners : [];
+      const box = document.getElementById("bannerCarousel");
+      const dots = document.getElementById("bannerDots");
+
+      if (!bList.length) {
+        box.innerHTML = `
+          <div class="h-44 sm:h-56 flex flex-col items-center justify-center bg-gradient-to-r from-indigo-900/60 via-slate-900 to-purple-900/60 text-center p-6">
+            <span class="text-xs font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">${tr.emptyBannerBadge}</span>
+            <h2 class="text-xl sm:text-2xl font-bold brand-gradient-text mt-2">${tr.emptyBannerTitle}</h2>
+          </div>`;
+        dots.innerHTML = "";
+        return;
+      }
+
+      if (bIdx >= bList.length) bIdx = 0;
+      const b = bList[bIdx];
+      const imgHtml = `<img src="${b.image}" alt="${b.title || 'Banner'}" class="w-full h-52 sm:h-72 object-cover block" />`;
+      box.innerHTML = b.link
+        ? `<a href="${b.link}" target="_blank" class="block">${imgHtml}</a>`
+        : imgHtml;
+
+      dots.innerHTML = bList.length > 1
+        ? bList.map((_, i) => `<button onclick="bIdx=${i};renderBanner()" class="h-2.5 rounded-full transition-all ${i === bIdx ? "w-8 bg-amber-400" : "w-2.5 bg-slate-600"}"></button>`).join("")
+        : "";
+    }
+
+    setInterval(() => {
+      const bList = DATA.banners || [];
+      if (bList.length > 1) {
+        bIdx = (bIdx + 1) % bList.length;
+        renderBanner();
+      }
+    }, 2000);
+
+    function setCat(c, btn) {
+      curCat = c;
+      document.querySelectorAll(".cat-btn").forEach(x => {
+        x.className = "cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition";
+      });
+      btn.className = "cat-btn bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow";
+      renderApps();
+    }
+
+    function renderApps() {
+      const tr = t();
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const grid = document.getElementById("appsGrid");
+      const list = (DATA.apps || []).filter(a =>
+        (curCat === "All" || a.category === curCat) &&
+        (a.name.toLowerCase().includes(q) || (a.desc && a.desc.toLowerCase().includes(q)))
+      );
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900/80 border border-indigo-500/25 rounded-2xl p-12 text-center text-slate-400">${tr.noApps}</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(app => {
+        const st = dlState[app.id] || "idle";
+        const actionBtn = st === "dl"
+          ? `<button disabled class="flex-1 bg-indigo-950 text-sky-300 border border-sky-500/30 py-2.5 rounded-xl text-sm font-semibold">${tr.downloading}</button>`
+          : st === "ready"
+            ? `<button onclick="event.stopPropagation();openInstall('${app.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-sm font-bold transition">${tr.installNow}</button>`
+            : `<button onclick="event.stopPropagation();startDl('${app.id}')" class="flex-1 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white py-2.5 rounded-xl text-sm font-semibold shadow transition">${tr.downloadSize(app.size)}</button>`;
+
+        return `
+          <div onclick="openDetail('${app.id}')" class="bg-slate-900/90 border border-indigo-500/25 hover:border-amber-400/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img src="${app.icon}" class="w-16 h-16 rounded-2xl object-cover border border-slate-700 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-white text-base truncate">${app.name}</h3>
+                  <span class="text-[11px] bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-md shrink-0">${app.category}</span>
+                </div>
+                <p class="text-xs text-amber-300 font-medium mt-0.5">${app.version} • ${app.size}</p>
+                <p class="text-xs text-slate-400 mt-1.5 line-clamp-2">${app.desc || tr.defaultAppDesc}</p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800">${actionBtn}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function startDl(id) {
+      const app = (DATA.apps || []).find(a => a.id === id);
+      if (!app) return;
+      dlState[id] = "dl";
+      renderApps();
+      const a = document.createElement("a");
+      a.href = app.downloadUrl;
+      a.target = "_blank";
+      a.download = app.name + ".apk";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => {
+        dlState[id] = "ready";
+        renderApps();
+      }, 2000);
+    }
+
+    function openInstall(id) {
+      const app = (DATA.apps || []).find(a => a.id === id);
+      if (!app) return;
+      document.getElementById("reopenLink").href = app.downloadUrl;
+      const m = document.getElementById("installModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function openDetail(id) {
+      const tr = t();
+      const app = (DATA.apps || []).find(a => a.id === id);
+      if (!app) return;
+      activeDetailAppId = id;
+      document.getElementById("mIcon").src = app.icon;
+      document.getElementById("mName").textContent = app.name;
+      document.getElementById("mMeta").textContent = `${app.category} • ${app.version} • ${app.size}`;
+      document.getElementById("mDesc").textContent = app.desc || tr.noDesc;
+      document.getElementById("mAction").innerHTML = `<button onclick="closeDetail();startDl('${app.id}')" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold py-2.5 rounded-xl text-sm">${tr.downloadSize(app.size)}</button>`;
+      const m = document.getElementById("detailModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeDetail() {
+      activeDetailAppId = null;
+      const m = document.getElementById("detailModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    async function syncLive() {
+      try {
+        const r = await fetch(getDbEndpoint() + "?t=" + Date.now(), { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (d) {
+            DATA = {
+              storeName: d.storeName || DATA.storeName,
+              storeNameEn: d.storeNameEn || DATA.storeNameEn,
+              logo: d.logo || DATA.logo,
+              banners: Array.isArray(d.banners) ? d.banners : [],
+              apps: Array.isArray(d.apps) ? d.apps : []
+            };
+            applyData();
+          }
+        }
+      } catch (e) {}
+    }
+
+    setLang(currentLang);
+    syncLive();
+    setInterval(syncLive, 8000);
+  </script>
+</body>
+</html>
