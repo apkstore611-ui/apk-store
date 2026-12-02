@@ -66,7 +66,7 @@
     <div class="bg-slate-900/85 border border-indigo-500/25 rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
       <div>
         <h2 id="directoryHeading" class="text-lg sm:text-xl font-bold text-amber-300">অ্যাপ ও গেম ডিরেক্টরি</h2>
-        <p id="directorySubheading" class="text-xs text-slate-300/80">ক্যাটাগরি বেছে নিন অথবা পছন্দের অ্যাপ ডাউনলোড করুন</p>
+        <p id="directorySubheading" class="text-xs text-slate-300/80">ক্যাটাগরি বেছে নিন অথবা অ্যাপের ওপর ক্লিক করে রেটিং ও ডাউনলোড দেখুন</p>
       </div>
 
       <div class="flex flex-wrap gap-2" id="categoryTabs">
@@ -78,22 +78,64 @@
       </div>
     </div>
 
-    <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <!-- 4 Apps Per Row: Logo + Name Only -->
+    <div id="appsGrid" class="grid grid-cols-4 gap-2.5 sm:gap-4"></div>
   </main>
 
   <!-- Details Modal -->
-  <div id="detailModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
-    <div class="bg-slate-900 border border-indigo-500/30 text-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+  <div id="detailModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-indigo-500/30 text-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-start gap-4">
-        <img id="mIcon" class="w-16 h-16 rounded-2xl object-cover border border-slate-700" />
-        <div class="flex-1">
-          <h3 id="mName" class="text-lg font-bold text-amber-300"></h3>
-          <p id="mMeta" class="text-xs text-sky-300 font-semibold"></p>
+        <img id="mIcon" class="w-16 h-16 rounded-2xl object-cover border border-slate-700 shrink-0" />
+        <div class="flex-1 min-w-0">
+          <h3 id="mName" class="text-lg font-bold text-amber-300 truncate"></h3>
+          <p id="mMeta" class="text-xs text-sky-300 font-semibold mt-0.5"></p>
+          <div id="mStats" class="mt-2"></div>
         </div>
         <button onclick="closeDetail()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <p id="mDesc" class="text-sm text-slate-300 bg-slate-800/80 border border-slate-700/70 p-3.5 rounded-xl max-h-48 overflow-y-auto"></p>
+
+      <!-- Download Button Above Rating -->
       <div id="mAction"></div>
+
+      <!-- App Screenshots Section (Below Download Button, Admin-Controlled) -->
+      <div id="mScreenshotsSection" class="hidden space-y-2">
+        <p id="screenshotsHeading" class="text-xs font-semibold text-sky-300">অ্যাপের স্ক্রিনশট</p>
+        <div id="mScreenshotsGrid" class="flex gap-2.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Rating Selector & Expandable Review Box -->
+      <div id="mRatingBox" class="bg-slate-800/75 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="ratePromptLabel" class="font-semibold text-amber-300">রেটিং দিন:</span>
+          <span id="userRatedBadge" class="text-emerald-300 font-semibold"></span>
+        </div>
+        <div id="starButtons" class="flex items-center gap-1.5"></div>
+
+        <!-- Appears when a star is clicked -->
+        <div id="reviewComposer" class="hidden space-y-2 pt-2 border-t border-slate-700/70">
+          <label id="reviewLabel" for="reviewTextarea" class="block text-xs text-slate-300">আপনার রিভিউ লিখুন (ঐচ্ছিক, না লিখলেও পোস্ট করতে পারবেন):</label>
+          <textarea id="reviewTextarea" rows="2" placeholder="অ্যাপটি কেমন লাগল লিখুন..." class="w-full bg-slate-900/90 border border-slate-600 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="selectedStarText" class="text-xs font-semibold text-amber-300"></span>
+            <button id="postReviewBtn" type="button" onclick="postRatingAndReview()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs shadow transition">পোস্ট</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description (Only shown if non-empty; default "No description available" is hidden) -->
+      <p id="mDesc" class="hidden text-sm text-slate-300 bg-slate-800/80 border border-slate-700/70 p-3.5 rounded-xl max-h-32 overflow-y-auto"></p>
+
+      <!-- Recent Reviews List -->
+      <div id="mReviewsList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Screenshot Preview Modal -->
+  <div id="screenshotPreviewModal" onclick="closeScreenshotPreview()" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-[60] p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-lg w-full bg-slate-900 border border-slate-700 rounded-2xl p-3 shadow-2xl">
+      <button type="button" onclick="closeScreenshotPreview()" class="absolute top-2 right-3 text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+      <img id="previewScreenshotImg" src="" alt="Screenshot" class="w-full max-h-[75vh] object-contain rounded-xl mx-auto" />
     </div>
   </div>
 
@@ -131,14 +173,23 @@
         emptyBannerBadge: "Welcome to APK Store",
         emptyBannerTitle: "আপনার পছন্দের অ্যান্ড্রয়েড অ্যাপ ও গেম ডাউনলোড করুন",
         directoryHeading: "অ্যাপ ও গেম ডিরেক্টরি",
-        directorySubheading: "ক্যাটাগরি বেছে নিন অথবা পছন্দের অ্যাপ ডাউনলোড করুন",
+        directorySubheading: "ক্যাটাগরি বেছে নিন অথবা অ্যাপের ওপর ক্লিক করে রেটিং ও ডাউনলোড দেখুন",
         catAll: "সব অ্যাপ",
         noApps: "কোনো অ্যাপ পাওয়া যায়নি।",
         downloading: "ডাউনলোড হচ্ছে...",
         installNow: "📲 ইনস্টল করুন (Install)",
-        downloadSize: (size) => `⬇️ ডাউনলোড (${size})`,
-        defaultAppDesc: "অ্যান্ড্রয়েড অ্যাপ্লিকেশন",
-        noDesc: "বিস্তারিত বিবরণ নেই।",
+        downloadBtn: "⬇️ ডাউনলোড / ইনস্টল করুন",
+        downloadsLabel: "ডাউনলোড",
+        sizeLabel: "সাইজ",
+        screenshotsHeading: "অ্যাপের স্ক্রিনশট",
+        ratePrompt: "রেটিং দিন:",
+        yourRating: (stars) => `আপনার রেটিং: ★ ${stars}`,
+        reviewLabel: "রিভিউ লিখুন (ঐচ্ছিক, না লিখলেও পোস্ট করতে পারবেন):",
+        reviewPlaceholder: "অ্যাপটি কেমন লাগল লিখুন...",
+        selectedStarText: (stars) => `নির্বাচিত: ★ ${stars}`,
+        postBtn: "পোস্ট",
+        postedToast: "রেটিং ও রিভিউ সেভ হয়েছে!",
+        reviewsHeading: "সাম্প্রতিক রিভিউ",
         installTitle: "APK ফাইলটি ইনস্টল করুন",
         installDesc: 'ফোনের নোটিফিকেশন বার বা <strong class="text-white">Downloads</strong> ফোল্ডার থেকে ডাউনলোড হওয়া APK ফাইলটিতে ট্যাপ করে <strong class="text-white">Install</strong> দিন।',
         reopenFile: "ফাইল পুনরায় ওপেন করুন",
@@ -157,14 +208,23 @@
         emptyBannerBadge: "Welcome to APK Store",
         emptyBannerTitle: "Download Your Favorite Android Apps & Games",
         directoryHeading: "Apps & Games Directory",
-        directorySubheading: "Choose a category or download your favorite app",
+        directorySubheading: "Choose a category or tap an app to rate & download",
         catAll: "All Apps",
         noApps: "No apps found.",
         downloading: "Downloading...",
         installNow: "📲 Install Now",
-        downloadSize: (size) => `⬇️ Download (${size})`,
-        defaultAppDesc: "Android application",
-        noDesc: "No description available.",
+        downloadBtn: "⬇️ Download / Install",
+        downloadsLabel: "Downloads",
+        sizeLabel: "Size",
+        screenshotsHeading: "App Screenshots",
+        ratePrompt: "Rate this app:",
+        yourRating: (stars) => `Your rating: ★ ${stars}`,
+        reviewLabel: "Write a review (optional — you can post without text):",
+        reviewPlaceholder: "Share your thoughts about this app...",
+        selectedStarText: (stars) => `Selected: ★ ${stars}`,
+        postBtn: "Post",
+        postedToast: "Rating & review saved!",
+        reviewsHeading: "Recent Reviews",
         installTitle: "Install the APK File",
         installDesc: 'Tap the downloaded APK file from your notification bar or <strong class="text-white">Downloads</strong> folder and press <strong class="text-white">Install</strong>.',
         reopenFile: "Open File Again",
@@ -175,6 +235,9 @@
 
     let currentLang = localStorage.getItem("apk_store_lang") || "bn";
     if (!I18N[currentLang]) currentLang = "bn";
+
+    let userRatings = JSON.parse(localStorage.getItem("apk_store_user_ratings") || "{}");
+    let pendingStar = 0;
 
     let DATA = {
       storeName: "এপিকে স্টোর",
@@ -191,6 +254,252 @@
 
     function t() {
       return I18N[currentLang] || I18N.bn;
+    }
+
+    function formatDownloads(num) {
+      const n = Number(num || 0);
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1) + "K";
+      return String(n);
+    }
+
+    function formatSizeMb(size) {
+      if (!size) return currentLang === "en" ? "N/A" : "অজানা";
+      const raw = String(size).trim();
+      return /mb|gb|kb/i.test(raw) ? raw : `${raw} MB`;
+    }
+
+    function getAppScreenshots(app) {
+      if (!app) return [];
+      const raw = app.screenshots || app.images || app.screens || [];
+      if (Array.isArray(raw)) {
+        return raw.map(u => String(u || "").trim()).filter(Boolean);
+      }
+      if (typeof raw === "string") {
+        return raw.split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function renderScreenshots(app) {
+      const tr = t();
+      const section = document.getElementById("mScreenshotsSection");
+      const grid = document.getElementById("mScreenshotsGrid");
+      document.getElementById("screenshotsHeading").textContent = tr.screenshotsHeading;
+
+      const shots = getAppScreenshots(app);
+      if (!shots.length) {
+        section.classList.add("hidden");
+        grid.innerHTML = "";
+        return;
+      }
+
+      section.classList.remove("hidden");
+      grid.innerHTML = shots.map((url, i) => `
+        <button type="button" onclick="openScreenshotPreview('${escapeHtml(url)}')" class="shrink-0 rounded-xl overflow-hidden border border-slate-700 hover:border-amber-400 transition bg-slate-800">
+          <img src="${escapeHtml(url)}" alt="Screenshot ${i + 1}" class="h-36 w-24 sm:h-40 sm:w-28 object-cover block" />
+        </button>`).join("");
+    }
+
+    function openScreenshotPreview(url) {
+      document.getElementById("previewScreenshotImg").src = url;
+      const m = document.getElementById("screenshotPreviewModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeScreenshotPreview() {
+      const m = document.getElementById("screenshotPreviewModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function renderDescription(app) {
+      const descEl = document.getElementById("mDesc");
+      const text = app && app.desc ? String(app.desc).trim() : "";
+      if (!text || /^no description available$/i.test(text) || /^বিস্তারিত বিবরণ নেই\.?$/i.test(text)) {
+        descEl.classList.add("hidden");
+        descEl.textContent = "";
+        return;
+      }
+      descEl.classList.remove("hidden");
+      descEl.textContent = text;
+    }
+
+    function getDetailStatsHtml(app) {
+      const tr = t();
+      const rating = app && app.rating !== undefined && app.rating !== null && app.rating !== ""
+        ? Number(app.rating).toFixed(1)
+        : "4.8";
+      const downloadsFormatted = formatDownloads(app && app.downloads);
+      const sizeFormatted = formatSizeMb(app && app.size);
+
+      return `
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="bg-slate-800 border border-amber-400/25 text-amber-400 rounded-lg px-2.5 py-1">★ ${rating}</span>
+          <span class="bg-slate-800 border border-emerald-400/25 text-emerald-300 rounded-lg px-2.5 py-1">⬇ ${downloadsFormatted} ${tr.downloadsLabel}</span>
+          <span class="bg-slate-800 border border-sky-400/25 text-sky-300 rounded-lg px-2.5 py-1">📦 ${tr.sizeLabel}: ${sizeFormatted}</span>
+        </div>`;
+    }
+
+    function renderStarPicker(app) {
+      const tr = t();
+      document.getElementById("ratePromptLabel").textContent = tr.ratePrompt;
+      document.getElementById("reviewLabel").textContent = tr.reviewLabel;
+      document.getElementById("reviewTextarea").placeholder = tr.reviewPlaceholder;
+      document.getElementById("postReviewBtn").textContent = tr.postBtn;
+
+      const savedStar = Number(userRatings[app.id] || 0);
+      document.getElementById("userRatedBadge").textContent = savedStar > 0 ? tr.yourRating(savedStar) : "";
+
+      const highlightStar = pendingStar || savedStar;
+      const box = document.getElementById("starButtons");
+      box.innerHTML = [1, 2, 3, 4, 5].map(star => {
+        const active = star <= highlightStar;
+        return `
+          <button type="button" onclick="selectStarForReview('${app.id}', ${star})" aria-label="${star} star"
+            class="text-2xl leading-none transition transform hover:scale-110 ${active ? "text-amber-400" : "text-slate-500 hover:text-amber-300"}">
+            ★
+          </button>`;
+      }).join("");
+
+      const composer = document.getElementById("reviewComposer");
+      if (pendingStar > 0) {
+        composer.classList.remove("hidden");
+        document.getElementById("selectedStarText").textContent = tr.selectedStarText(pendingStar);
+      } else {
+        composer.classList.add("hidden");
+      }
+    }
+
+    function selectStarForReview(appId, star) {
+      pendingStar = star;
+      const app = (DATA.apps || []).find(a => a.id === appId);
+      if (!app) return;
+      renderStarPicker(app);
+      const textarea = document.getElementById("reviewTextarea");
+      if (textarea) textarea.focus();
+    }
+
+    function renderReviewsList(app) {
+      const tr = t();
+      const box = document.getElementById("mReviewsList");
+      const list = Array.isArray(app.reviews) ? app.reviews : [];
+      const textReviews = list.filter(item => item && item.text && String(item.text).trim());
+
+      if (!textReviews.length) {
+        box.innerHTML = "";
+        return;
+      }
+
+      const itemsHtml = textReviews.slice(-5).reverse().map(r => `
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl px-3 py-2 text-xs">
+          <div class="flex items-center justify-between text-amber-300 font-semibold">
+            <span>★ ${Number(r.rating || 5).toFixed(1)}</span>
+            <span class="text-[10px] text-slate-400">${r.date || ""}</span>
+          </div>
+          <p class="text-slate-200 mt-1 break-words">${escapeHtml(String(r.text).trim())}</p>
+        </div>`).join("");
+
+      box.innerHTML = `
+        <p class="text-xs font-semibold text-slate-300">${tr.reviewsHeading} (${textReviews.length})</p>
+        <div class="space-y-1.5">${itemsHtml}</div>`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function postRatingAndReview() {
+      const tr = t();
+      if (!activeDetailAppId || !pendingStar) return;
+      const appId = activeDetailAppId;
+      const idx = (DATA.apps || []).findIndex(a => a.id === appId);
+      if (idx === -1) return;
+
+      const app = DATA.apps[idx];
+      const stars = pendingStar;
+      const reviewText = (document.getElementById("reviewTextarea").value || "").trim();
+
+      const currentAvg = app.rating !== undefined && app.rating !== null && app.rating !== ""
+        ? Number(app.rating)
+        : 4.8;
+      const currentCount = Number(app.ratingCount || 1);
+      const previousUserStar = Number(userRatings[appId] || 0);
+
+      let nextAvg;
+      let nextCount;
+
+      if (previousUserStar > 0) {
+        const totalPoints = currentAvg * currentCount - previousUserStar + stars;
+        nextCount = Math.max(1, currentCount);
+        nextAvg = Number((totalPoints / nextCount).toFixed(1));
+      } else {
+        const totalPoints = currentAvg * currentCount + stars;
+        nextCount = currentCount + 1;
+        nextAvg = Number((totalPoints / nextCount).toFixed(1));
+      }
+
+      userRatings[appId] = stars;
+      localStorage.setItem("apk_store_user_ratings", JSON.stringify(userRatings));
+
+      app.rating = nextAvg;
+      app.ratingCount = nextCount;
+
+      if (!Array.isArray(app.reviews)) app.reviews = [];
+      const newEntry = {
+        rating: stars,
+        text: reviewText,
+        date: new Date().toLocaleDateString(currentLang === "en" ? "en-US" : "bn-BD")
+      };
+      app.reviews.push(newEntry);
+
+      pendingStar = 0;
+      document.getElementById("reviewTextarea").value = "";
+      document.getElementById("mStats").innerHTML = getDetailStatsHtml(app);
+      renderStarPicker(app);
+      renderReviewsList(app);
+      document.getElementById("userRatedBadge").textContent = `${tr.yourRating(stars)} • ${tr.postedToast}`;
+
+      try {
+        const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
+        const rootUrl = base.endsWith("/apk_store.json") ? base : base + "/apk_store.json";
+        const appBase = `${rootUrl.replace(/\.json$/, "")}/apps/${idx}`;
+
+        await Promise.all([
+          fetch(`${appBase}/rating.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nextAvg)
+          }),
+          fetch(`${appBase}/ratingCount.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nextCount)
+          }),
+          fetch(`${appBase}/reviews.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(app.reviews)
+          })
+        ]);
+      } catch (e) {}
+    }
+
+    function getModalActionHtml(app) {
+      const tr = t();
+      const st = dlState[app.id] || "idle";
+      if (st === "dl") {
+        return `<button disabled class="w-full bg-indigo-950 text-sky-300 border border-sky-500/30 font-semibold py-3 rounded-xl text-sm">${tr.downloading}</button>`;
+      }
+      if (st === "ready") {
+        return `<button onclick="openInstall('${app.id}')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition">${tr.installNow}</button>`;
+      }
+      return `<button onclick="startDl('${app.id}')" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold py-3 rounded-xl text-sm shadow transition">${tr.downloadBtn}</button>`;
     }
 
     function setLang(lang) {
@@ -310,37 +619,42 @@
         return;
       }
 
-      grid.innerHTML = list.map(app => {
-        const st = dlState[app.id] || "idle";
-        const actionBtn = st === "dl"
-          ? `<button disabled class="flex-1 bg-indigo-950 text-sky-300 border border-sky-500/30 py-2.5 rounded-xl text-sm font-semibold">${tr.downloading}</button>`
-          : st === "ready"
-            ? `<button onclick="event.stopPropagation();openInstall('${app.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-sm font-bold transition">${tr.installNow}</button>`
-            : `<button onclick="event.stopPropagation();startDl('${app.id}')" class="flex-1 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white py-2.5 rounded-xl text-sm font-semibold shadow transition">${tr.downloadSize(app.size)}</button>`;
+      grid.innerHTML = list.map(app => `
+        <button type="button" onclick="openDetail('${app.id}')" class="bg-slate-900/90 border border-indigo-500/25 hover:border-amber-400/60 rounded-xl p-2 sm:p-3 shadow-md hover:shadow-xl transition cursor-pointer flex flex-col items-center text-center gap-1.5 sm:gap-2">
+          <img src="${app.icon}" alt="${app.name}" class="w-11 h-11 sm:w-16 sm:h-16 rounded-xl object-cover border border-slate-700 shadow" />
+          <h3 class="font-bold text-white text-[11px] sm:text-sm line-clamp-2 leading-tight w-full">${app.name}</h3>
+        </button>`).join("");
+    }
 
-        return `
-          <div onclick="openDetail('${app.id}')" class="bg-slate-900/90 border border-indigo-500/25 hover:border-amber-400/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col justify-between gap-4">
-            <div class="flex items-start gap-4">
-              <img src="${app.icon}" class="w-16 h-16 rounded-2xl object-cover border border-slate-700 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-bold text-white text-base truncate">${app.name}</h3>
-                  <span class="text-[11px] bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-md shrink-0">${app.category}</span>
-                </div>
-                <p class="text-xs text-amber-300 font-medium mt-0.5">${app.version} • ${app.size}</p>
-                <p class="text-xs text-slate-400 mt-1.5 line-clamp-2">${app.desc || tr.defaultAppDesc}</p>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-slate-800">${actionBtn}</div>
-          </div>`;
-      }).join("");
+    async function incrementDownloadCount(appId) {
+      const idx = (DATA.apps || []).findIndex(a => a.id === appId);
+      if (idx === -1) return;
+      const nextCount = Number(DATA.apps[idx].downloads || 0) + 1;
+      DATA.apps[idx].downloads = nextCount;
+      if (activeDetailAppId === appId) {
+        document.getElementById("mStats").innerHTML = getDetailStatsHtml(DATA.apps[idx]);
+      }
+
+      try {
+        const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
+        const rootUrl = base.endsWith("/apk_store.json") ? base : base + "/apk_store.json";
+        await fetch(`${rootUrl.replace(/\.json$/, "")}/apps/${idx}/downloads.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextCount)
+        });
+      } catch (e) {}
     }
 
     function startDl(id) {
       const app = (DATA.apps || []).find(a => a.id === id);
       if (!app) return;
       dlState[id] = "dl";
-      renderApps();
+      incrementDownloadCount(id);
+      if (activeDetailAppId === id) {
+        document.getElementById("mAction").innerHTML = getModalActionHtml(app);
+      }
+
       const a = document.createElement("a");
       a.href = app.downloadUrl;
       a.target = "_blank";
@@ -348,9 +662,12 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
+
       setTimeout(() => {
         dlState[id] = "ready";
-        renderApps();
+        if (activeDetailAppId === id) {
+          document.getElementById("mAction").innerHTML = getModalActionHtml(app);
+        }
       }, 2000);
     }
 
@@ -364,15 +681,22 @@
     }
 
     function openDetail(id) {
-      const tr = t();
       const app = (DATA.apps || []).find(a => a.id === id);
       if (!app) return;
+      if (activeDetailAppId !== id) {
+        pendingStar = 0;
+        document.getElementById("reviewTextarea").value = "";
+      }
       activeDetailAppId = id;
       document.getElementById("mIcon").src = app.icon;
       document.getElementById("mName").textContent = app.name;
-      document.getElementById("mMeta").textContent = `${app.category} • ${app.version} • ${app.size}`;
-      document.getElementById("mDesc").textContent = app.desc || tr.noDesc;
-      document.getElementById("mAction").innerHTML = `<button onclick="closeDetail();startDl('${app.id}')" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold py-2.5 rounded-xl text-sm">${tr.downloadSize(app.size)}</button>`;
+      document.getElementById("mMeta").textContent = `${app.category} • ${app.version}`;
+      document.getElementById("mStats").innerHTML = getDetailStatsHtml(app);
+      document.getElementById("mAction").innerHTML = getModalActionHtml(app);
+      renderScreenshots(app);
+      renderStarPicker(app);
+      renderDescription(app);
+      renderReviewsList(app);
       const m = document.getElementById("detailModal");
       m.classList.remove("hidden");
       m.classList.add("flex");
@@ -380,6 +704,7 @@
 
     function closeDetail() {
       activeDetailAppId = null;
+      pendingStar = 0;
       const m = document.getElementById("detailModal");
       m.classList.add("hidden");
       m.classList.remove("flex");
@@ -399,6 +724,16 @@
               apps: Array.isArray(d.apps) ? d.apps : []
             };
             applyData();
+            if (activeDetailAppId) {
+              const currentApp = DATA.apps.find(a => a.id === activeDetailAppId);
+              if (currentApp) {
+                document.getElementById("mStats").innerHTML = getDetailStatsHtml(currentApp);
+                renderScreenshots(currentApp);
+                renderStarPicker(currentApp);
+                renderDescription(currentApp);
+                renderReviewsList(currentApp);
+              }
+            }
           }
         }
       } catch (e) {}
